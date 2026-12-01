@@ -1,0 +1,762 @@
+/* The HUD style of the APS sample blueprint and the printer monitor (panel shapes, grid, buttons), laid out as a
+   workbench: a sidebar of settings on the left, the 3D view (and, for the editors, a 2D plan) on the right.
+   All the colours are in :root. */
+
+:root {
+    --bg: #dfe1e4;
+    --glow: #f7f8f9;
+    --panel: #ffffff;
+    --panel-2: #eef0f2;
+    --edge: #868c95;
+    --edge-rgb: 134,140,149;
+    --text: #2a2e35;
+    --dim: #5b616a;
+    --accent: #1f5fae;
+    --accent-rgb: 31,95,174;
+    --accent-dark: #164580;
+    --bright: #14171c;
+    --shadow-rgb: 20,23,28;
+    --danger: #c0392b;
+    --ok: #2e8b57;
+    --warn: #c77d12;
+    --font: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+    --gap: 14px;
+    --header: 96px;
+    --sidebar: 340px;
+    --grid:
+        linear-gradient(rgba(var(--edge-rgb),.16) 1px, transparent 1px) 0 0 / 34px 34px,
+        linear-gradient(90deg, rgba(var(--edge-rgb),.16) 1px, transparent 1px) 0 0 / 34px 34px,
+        linear-gradient(160deg, var(--panel), var(--panel-2));
+}
+
+* { box-sizing: border-box; }
+
+body, html {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    color: var(--text);
+    font-family: var(--font);
+    background: radial-gradient(ellipse at 30% 0%, var(--glow) 0%, transparent 60%), var(--bg);
+    background-attachment: fixed;
+}
+
+body {
+    padding: var(--gap);
+    padding-top: max(var(--gap), env(safe-area-inset-top));
+}
+
+/* Panels: glass with a faint grid, hatch ticks top-left and a crosshair bottom-right */
+
+.hud-panel {
+    position: relative;
+    background: var(--grid);
+    border: 2px solid var(--edge);
+    box-shadow: inset 0 0 30px rgba(var(--edge-rgb),.12), 0 2px 10px rgba(var(--shadow-rgb),.10);
+}
+
+.hud-panel::before {
+    content: "";
+    position: absolute;
+    top: 6px;
+    left: 10px;
+    width: 70px;
+    height: 10px;
+    background: repeating-linear-gradient(115deg, var(--edge) 0 4px, transparent 4px 9px);
+    opacity: .8;
+    pointer-events: none;
+}
+
+.hud-panel::after {
+    content: "+";
+    position: absolute;
+    right: 12px;
+    bottom: 4px;
+    color: var(--edge);
+    font-size: 20px;
+    pointer-events: none;
+}
+
+.hud-panel.cut {
+    isolation: isolate;
+    border: 0;
+    background: var(--edge);
+    clip-path: polygon(0 0, calc(100% - 40px) 0, 100% 40px, 100% 100%, 40px 100%, 0 calc(100% - 40px));
+}
+
+.hud-panel.cut::before {
+    inset: 2px;
+    width: auto;
+    height: auto;
+    z-index: -1;
+    opacity: 1;
+    background: var(--grid);
+    box-shadow: inset 0 0 30px rgba(var(--edge-rgb),.12);
+    clip-path: polygon(0 0, calc(100% - 38.83px) 0, 100% 38.83px, 100% 100%, 38.83px 100%, 0 calc(100% - 38.83px));
+}
+
+.hud-panel.cut::after {
+    content: "";
+    top: 8px;
+    left: 12px;
+    right: auto;
+    bottom: auto;
+    width: 70px;
+    height: 10px;
+    background: repeating-linear-gradient(115deg, var(--edge) 0 4px, transparent 4px 9px);
+}
+
+h1, h2 {
+    margin: 0;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    font-weight: 800;
+    color: var(--bright);
+    text-shadow: 0 1px 0 #fff;
+}
+
+h1 { font-size: 1.8rem; }
+h2 { font-size: 1rem; }
+
+/* Buttons */
+
+button, .button {
+    cursor: pointer;
+    font: inherit;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    color: var(--text);
+    background: rgba(255,255,255,.75);
+    border: 1px solid var(--edge);
+    padding: 5px 12px;
+    text-decoration: none;
+    clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+}
+
+button:hover:not(:disabled), .button:hover {
+    background: rgba(var(--accent-rgb),.12);
+    color: var(--accent);
+}
+
+button:disabled {
+    cursor: default;
+    opacity: .4;
+}
+
+button.primary {
+    font-weight: 700;
+    color: #fff;
+    border-color: var(--accent);
+    background: var(--accent);
+}
+
+button.primary:hover:not(:disabled) {
+    color: #fff;
+    background: var(--accent-dark);
+}
+
+button.danger:hover:not(:disabled) {
+    color: var(--danger);
+    background: rgba(192,57,43,.08);
+}
+
+/* Header */
+
+#header {
+    height: var(--header);
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 0 60px 0 24px;
+    margin-bottom: var(--gap);
+}
+
+#header .logo { height: 46px; }
+
+#header .title {
+    margin-right: auto;
+    min-width: 0;
+}
+
+#header .tag {
+    font-size: 10px;
+    letter-spacing: .25em;
+    color: var(--dim);
+    margin-bottom: 4px;
+}
+
+#header .sub {
+    margin-top: 4px;
+    font-size: 12px;
+    text-transform: uppercase;
+    font-weight: 700;
+    letter-spacing: .06em;
+    color: var(--dim);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.actions { display: flex; align-items: center; gap: 6px; }
+
+/* A slanted rule between the page tabs and the support and help buttons, in the HUD's style */
+.actions::before {
+    content: "";
+    width: 2px;
+    height: 30px;
+    margin-right: 12px;
+    background: var(--dim);
+    opacity: .55;
+    transform: skewX(-18deg);
+}
+
+#help, #kofi, #printer {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    font-size: 16px;
+    font-weight: 800;
+}
+
+/* The printer settings button: marked when a slicer's settings were given */
+#printer { position: relative; font-size: 18px; }
+#printer.set { color: var(--accent); border-color: var(--accent); }
+#printer.set::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+}
+
+/* Tabs: the page navigation, and the segmented choices of the forms */
+
+.tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.tabs [aria-selected="true"], .segmented [aria-pressed="true"] {
+    color: #fff;
+    background: var(--accent);
+    border-color: var(--accent);
+}
+
+.tabs [aria-selected="true"]:hover, .segmented [aria-pressed="true"]:hover:not(:disabled) {
+    color: #fff;
+    background: var(--accent-dark);
+}
+
+#nav a {
+    padding: 8px 14px;
+    font-weight: 700;
+}
+
+/* The workbench: a sidebar and a work area that fill the window below the header */
+
+.workbench {
+    display: grid;
+    grid-template-columns: var(--sidebar) minmax(0, 1fr);
+    gap: var(--gap);
+    height: calc(100vh - var(--header) - 3 * var(--gap));
+    min-height: 520px;
+}
+
+.sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+    overflow-y: auto;
+    min-height: 0;
+    padding-right: 4px;
+    scrollbar-color: var(--edge) transparent;
+}
+
+.work {
+    display: grid;
+    gap: var(--gap);
+    min-width: 0;
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
+}
+
+.work.two-panes {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+/* Collapsible panels */
+
+.panel-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 22px 16px 8px;
+    cursor: pointer;
+    user-select: none;
+    border-bottom: 1px solid rgba(var(--edge-rgb),.35);
+}
+
+.panel-title .chevron {
+    width: 10px;
+    height: 10px;
+    border-left: 2px solid var(--dim);
+    border-top: 2px solid var(--dim);
+    transform: translateY(3px) rotate(45deg);
+    transition: transform .2s;
+}
+
+.collapsed .panel-title .chevron { transform: translateY(-3px) rotate(225deg); }
+.collapsed .panel-body { display: none; }
+
+.panel-body { padding: 12px 16px 26px; }
+
+.panel-note {
+    margin-left: auto;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--dim);
+}
+
+/* Form fields */
+
+.field {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 6px 10px;
+    padding: 7px 0;
+}
+
+.field + .field { border-top: 1px dashed rgba(var(--edge-rgb),.25); }
+
+.field label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--bright);
+}
+
+.field .hint {
+    grid-column: 1 / -1;
+    font-size: 11.5px;
+    color: var(--dim);
+    margin-top: -2px;
+}
+
+.field .unit {
+    font-size: 11px;
+    color: var(--dim);
+    margin-left: 4px;
+    text-transform: lowercase;
+}
+
+.field input[type="number"] {
+    width: 74px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: right;
+    color: var(--bright);
+    background: rgba(255,255,255,.8);
+    border: 1px solid var(--edge);
+    padding: 4px 6px;
+    font-variant-numeric: tabular-nums;
+}
+
+.field input[type="number"]:focus { outline: 2px solid rgba(var(--accent-rgb),.5); }
+
+.field input[type="range"] {
+    grid-column: 1 / -1;
+    width: 100%;
+    accent-color: var(--accent);
+    margin: 0;
+}
+
+.field .value { display: flex; align-items: center; }
+
+.segmented {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+}
+
+.segmented button {
+    flex: 1;
+    padding: 5px 6px;
+    font-size: 11px;
+}
+
+/* An on/off switch */
+.switch {
+    position: relative;
+    width: 38px;
+    height: 20px;
+    padding: 0;
+    border-radius: 10px;
+    clip-path: none;
+    border: 0;
+    background: rgba(var(--edge-rgb),.45);
+    transition: background .2s;
+}
+
+.switch::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #fff;
+    transition: left .2s;
+}
+
+.switch[aria-checked="true"] { background: var(--accent); }
+.switch[aria-checked="true"]::after { left: 21px; }
+.switch:hover:not(:disabled) { background: rgba(var(--edge-rgb),.65); }
+.switch[aria-checked="true"]:hover:not(:disabled) { background: var(--accent-dark); }
+
+.button-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+}
+
+.message {
+    font-size: 12.5px;
+    color: var(--dim);
+    line-height: 1.5;
+}
+
+.message b { color: var(--accent); }
+
+/* Lists (shapes of a cutout bin, parts to print) */
+
+.item-list {
+    list-style: none;
+    margin: 0 0 8px;
+    padding: 0;
+    font-size: 13px;
+}
+
+.item-list li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 8px;
+    cursor: pointer;
+    border-bottom: 1px solid rgba(var(--edge-rgb),.25);
+}
+
+.item-list li:hover { background: rgba(var(--accent-rgb),.06); }
+
+.item-list li.selected {
+    background: rgba(var(--accent-rgb),.10);
+    box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.item-list .count {
+    margin-left: auto;
+    font-weight: 800;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+}
+
+.item-list .swatch {
+    width: 11px;
+    height: 11px;
+    border: 1px solid var(--edge);
+    flex: none;
+}
+
+/* The views: the 3D view and the 2D plans */
+
+.view {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    min-width: 0;
+}
+
+.view-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 22px 16px 8px;
+    border-bottom: 1px solid rgba(var(--edge-rgb),.35);
+}
+
+.view-title .tools {
+    margin-left: auto;
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+}
+
+.view-title .tools button {
+    padding: 4px 9px;
+    font-size: 11px;
+}
+
+.view-title .tools button[aria-pressed="true"] {
+    color: #fff;
+    background: var(--accent);
+    border-color: var(--accent);
+}
+
+.canvas-host {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    margin: 10px 14px 0;
+    outline: 1px solid rgba(var(--edge-rgb),.5);
+    background: radial-gradient(ellipse at 50% 35%, #fbfcfd 0%, #e4e7ea 100%);
+    overflow: hidden;
+}
+
+.canvas-host canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+}
+
+.plan .canvas-host { cursor: crosshair; }
+
+.overlay {
+    position: absolute;
+    left: 12px;
+    top: 10px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    color: var(--dim);
+    pointer-events: none;
+}
+
+.busy {
+    position: absolute;
+    right: 12px;
+    top: 10px;
+    display: none;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    color: var(--accent);
+}
+
+.busy.on { display: flex; }
+
+.busy::before {
+    content: "";
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--accent);
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.error {
+    position: absolute;
+    left: 50%;
+    bottom: 14px;
+    transform: translateX(-50%);
+    max-width: calc(100% - 28px);
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--danger);
+    background: rgba(255,255,255,.92);
+    border: 1px solid var(--danger);
+}
+
+.error[hidden] { display: none; }
+/* The canvas is added after these, so lift them above it */
+.overlay, .busy, .error { z-index: 2; }
+.error { display: flex; align-items: center; gap: 12px; width: max-content; } /* not squeezed into the half of the view it starts from */
+.error button { flex: none; padding: 4px 10px; font-size: 11px; }
+
+/* The status bar under a view: figures on the left, export buttons on the right */
+
+.status {
+    display: flex;
+    align-items: center;
+    gap: 6px 18px;
+    flex-wrap: wrap;
+    padding: 10px 16px 24px;
+    font-size: 12px;
+    color: var(--dim);
+}
+
+.status .figure { white-space: nowrap; }
+.status .figure b { color: var(--bright); font-variant-numeric: tabular-nums; }
+
+.status .exports {
+    margin-left: auto;
+    display: flex;
+    gap: 6px;
+}
+
+.status .exports button { padding: 7px 14px; }
+
+/* Help dialog */
+
+#help-dialog {
+    position: fixed;
+    width: min(580px, calc(100vw - 4 * var(--gap)));
+    padding: 32px 36px 28px;
+    color: var(--text);
+    font-size: 14px;
+    text-align: center;
+}
+
+#help-dialog::backdrop { background: rgba(var(--shadow-rgb),.35); }
+#help-dialog h2 { font-size: 1.3rem; margin-bottom: 16px; }
+
+#help-dialog ul {
+    list-style: none;
+    margin: 0 0 20px;
+    padding: 0;
+    line-height: 1.9;
+}
+
+#help-dialog b { color: var(--accent); }
+#help-dialog a { color: var(--accent); font-weight: 700; }
+
+#help-dialog .help-close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    padding: 2px 9px;
+    font-size: 18px;
+}
+
+#help-dialog .help-ok {
+    min-width: 96px;
+    padding: 8px 20px;
+    font-weight: 700;
+    color: #fff;
+    border-color: var(--accent);
+    background: var(--accent);
+}
+
+/* Printer settings dialog */
+
+#printer-dialog {
+    position: fixed;
+    width: min(560px, calc(100vw - 4 * var(--gap)));
+    padding: 30px 34px 24px;
+    color: var(--text);
+    font-size: 14px;
+}
+
+#printer-dialog::backdrop { background: rgba(var(--shadow-rgb),.35); }
+#printer-dialog.over { outline: 2px dashed var(--accent); outline-offset: -10px; }
+#printer-dialog h2 { font-size: 1.3rem; margin-bottom: 16px; text-align: center; }
+
+#printer-dialog .dialog-close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    padding: 2px 9px;
+    font-size: 18px;
+}
+
+#printer-dialog form[method="dialog"] { margin-top: 18px; text-align: center; }
+
+#printer-dialog .help-ok {
+    min-width: 96px;
+    padding: 8px 20px;
+    font-weight: 700;
+    color: #fff;
+    border-color: var(--accent);
+    background: var(--accent);
+}
+
+.dropzone {
+    padding: 26px 16px;
+    text-align: center;
+    cursor: pointer;
+    border: 2px dashed var(--dim);
+    line-height: 1.6;
+}
+
+.dropzone b { color: var(--accent); }
+.dropzone:hover, .dropzone:focus-visible { border-color: var(--accent); outline: none; }
+
+.printer-set {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px 16px;
+    border: 1px solid var(--dim);
+}
+
+.printer-name { font-weight: 800; color: var(--accent); }
+.printer-detail { font-size: 12px; opacity: .8; }
+.printer-buttons { display: flex; gap: 8px; margin-top: 8px; }
+.printer-message { margin: 10px 0 0; font-size: 13px; }
+.printer-message.bad { color: #c0392b; }
+.printer-hint { margin: 12px 0 0; font-size: 12px; line-height: 1.55; opacity: .8; }
+.printer-form { margin-top: 14px; }
+.printer-form .form { gap: 12px; }
+
+/* The title is one line: when the row is too full, the tabs go on their own row (below), never the title on two lines */
+#header h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Narrow screens: the header's tabs go on their own row, then everything in one column */
+
+@media (max-width: 1280px) {
+    :root { --header: 138px; }
+    #header { flex-wrap: wrap; align-content: center; row-gap: 8px; }
+    #header .title { flex: 1; }
+    #nav { order: 3; width: 100%; justify-content: flex-end; flex-wrap: wrap; } /* on the right, as when they share the row */
+    #nav a { padding: 5px 10px; }
+    .actions::before { display: none; } /* the tabs are on their own row: nothing to separate */
+}
+
+@media (max-width: 1180px) {
+    .work.two-panes { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
+}
+
+@media (max-width: 860px) {
+    .workbench { grid-template-columns: minmax(0, 1fr); height: auto; }
+    .sidebar { overflow: visible; padding-right: 0; }
+    .work { grid-template-rows: auto; order: -1; } /* the views first, the settings under them */
+    .work .view { height: 70vh; }
+    .work.two-panes { grid-template-rows: auto auto; }
+}
+
+@media (max-width: 600px) {
+    :root { --gap: 10px; }
+    #header { padding: 10px 44px 10px 16px; gap: 12px; height: auto; }
+    #header .tag { display: none; }
+    #header .logo { height: 34px; }
+    #nav { padding-left: 0; }
+    h1 { font-size: 1.2rem; }
+}
+
+/* The hidden attribute always wins over a display rule (fields, panels, button rows...) */
+[hidden] { display: none !important; }
+.hud-panel.collapsed::after { display: none; }
