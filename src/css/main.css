@@ -718,6 +718,7 @@ button.danger:hover:not(:disabled) {
 .printer-buttons { display: flex; gap: 8px; margin-top: 8px; }
 .printer-message { margin: 10px 0 0; font-size: 13px; }
 .printer-message.bad { color: #c0392b; }
+.printer-warning { margin: 10px 0 0; padding: 8px 10px; font-size: 12px; line-height: 1.5; border-left: 3px solid #d68910; background: rgba(214, 137, 16, .12); border-radius: 4px; }
 .printer-hint { margin: 12px 0 0; font-size: 12px; line-height: 1.55; opacity: .8; }
 .printer-form { margin-top: 14px; }
 .printer-form .form { gap: 12px; }

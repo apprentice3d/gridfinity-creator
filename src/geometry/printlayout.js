@@ -28,6 +28,7 @@ export function usableBed({ bedWidth = 256, bedDepth = 256, exclusions = [] } = 
  * so a part may stand right beside such an area, and anywhere clear of it (not only in the strip beside it). The gap between parts is
  * kept by packing each part grown by `gap` to the right and the top, in a bed grown by the same. This is MaxRects: a list of the
  * biggest free rectangles, each cut up as a part is placed.
+ * Each bed's parts are then moved, together, to the middle of the bed (see centreShift()).
  * Returns { beds: [{ oversize }], placed: [[item, [bed, x, y]]] } in the items' order. A part that fits no bed, even an empty one,
  * gets a bed of its own, flagged oversize, at (0, 0).
  */
@@ -77,8 +78,44 @@ export function packOnBeds(items, { bedWidth = 256, bedDepth = 256, gap = 4, exc
         beds.push({ free: [], oversize: true });
         results.set(item, [beds.length - 1, 0, 0]);
     }
+    // The packing starts at the bed's front-left corner and leaves what is left over at the back and the right. A bed's parts are better
+    // in the middle of the plate (printers heat, level and wipe best there): move each bed's parts, as one block, to its centre, as far
+    // as the areas the printer keeps clear allow
+    for (let b = 0; b < beds.length; b++) {
+        if (beds[b].oversize) continue;
+        const spots = items.filter((item) => results.get(item)[0] === b).map((item) => ({ w: item.w, d: item.d, at: results.get(item) }));
+        const [dx, dy] = centreShift(spots, { bedWidth, bedDepth, exclusions, margin });
+        for (const s of spots) { s.at[1] += dx; s.at[2] += dy; }
+    }
     const placed = items.map((item) => [item, results.get(item)]);
     return { beds: beds.map(({ oversize }) => ({ oversize })), placed };
+}
+
+/**
+ * How far to move a bed's parts (spots: { w, d, at: [bed, x, y] }), all by the same amount, to put the block they make in the middle
+ * of the bed, without touching an area the printer keeps clear (grown by `margin`). If the middle is not free, the nearest to it that
+ * is: along the way to the middle, or on one axis only, as far as it goes. Returns [dx, dy].
+ */
+export function centreShift(spots, { bedWidth = 256, bedDepth = 256, exclusions = [], margin = 3 } = {}) {
+    if (!spots.length) return [0, 0];
+    const x0 = Math.min(...spots.map((s) => s.at[1])), x1 = Math.max(...spots.map((s) => s.at[1] + s.w));
+    const y0 = Math.min(...spots.map((s) => s.at[2])), y1 = Math.max(...spots.map((s) => s.at[2] + s.d));
+    const want = [(bedWidth - (x1 - x0)) / 2 - x0, (bedDepth - (y1 - y0)) / 2 - y0];
+    const free = ([dx, dy]) => spots.every((s) => exclusions.every(([a0, b0, a1, b1]) => {
+        const x = s.at[1] + dx, y = s.at[2] + dy;
+        return x >= a1 + margin - 1e-6 || x + s.w <= a0 - margin + 1e-6 || y >= b1 + margin - 1e-6 || y + s.d <= b0 - margin + 1e-6;
+    }));
+    let best = [0, 0];
+    for (const dir of [want, [want[0], 0], [0, want[1]]]) {
+        for (let t = 1; t > 0; t -= 0.02) {
+            const move = [dir[0] * t, dir[1] * t];
+            if (free(move)) {
+                if (Math.hypot(...move) > Math.hypot(...best)) best = move;
+                break;
+            }
+        }
+    }
+    return best;
 }
 
 /**

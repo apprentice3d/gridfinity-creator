@@ -22,6 +22,33 @@ test('usableBed: an area at the edge costs a strip off a side, the cheaper one f
     assert.deepEqual(usableBed({ bedWidth: 256, bedDepth: 256, exclusions: [[100, 100, 120, 120]] }), { x0: 0, y0: 0, width: 256, depth: 256 });
 });
 
+test('each bed’s parts are in the middle of the plate, as one block, and clear of the exclusion area', () => {
+    const blocks = (laid) => laid.beds.map((bed, b) => {
+        const r = [];
+        laid.parts.forEach((part) => part.instances.forEach((at, i) => {
+            if (part.beds[i] !== b) return;
+            const { min, max } = part.mesh.bounds;
+            const [x0, y0] = [at[0] - bed.x + min[0], at[1] - bed.y + min[1]];
+            r.push([x0, y0, x0 + max[0] - min[0], y0 + max[1] - min[1]]);
+        }));
+        return { x0: Math.min(...r.map((q) => q[0])), y0: Math.min(...r.map((q) => q[1])), x1: Math.max(...r.map((q) => q[2])), y1: Math.max(...r.map((q) => q[3])) };
+    });
+    // A few small parts: the block's centre is the bed's centre
+    for (const block of blocks(printLayout([box('A', 60, 40, 3), box('B', 30, 20, 2)], { bedWidth: 256, bedDepth: 256 }))) {
+        assert.ok(Math.abs((block.x0 + block.x1) / 2 - 128) < 0.01 && Math.abs((block.y0 + block.y1) / 2 - 128) < 0.01, `centred: ${JSON.stringify(block)}`);
+    }
+    // With the area at the front-right corner: the block moves as near the middle as the area allows, and keeps 3 mm from it
+    const laid = printLayout([box('A', 120, 120, 1), box('B', 100, 60, 1)], { bedWidth: 256, bedDepth: 256, exclusions: CENTAURI });
+    for (const block of blocks(laid)) {
+        assert.ok(block.x0 > 1 && block.y0 > 1, 'not at the front-left corner');
+        assert.ok(!(block.x1 > 243 && block.y0 < 23), 'clear of the area');
+    }
+    // A part bigger than the bed stays where it is, on a bed of its own
+    const big = printLayout([box('Big', 300, 40, 1)], { bedWidth: 256, bedDepth: 256 });
+    assert.equal(big.beds[0].oversize, true);
+    assert.equal(big.parts[0].instances[0][0] + big.parts[0].mesh.bounds.min[0], big.beds[0].x, 'at the bed’s corner, not moved');
+});
+
 test('printLayout keeps every part out of the exclusion area, but uses the bed all around it', () => {
     const rects = (laid) => {
         const out = [];

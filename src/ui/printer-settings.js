@@ -5,7 +5,7 @@
 // them Elegoo Slicer calls the file old and loads the geometry only (see HowTo.md). Pages listen for changes with
 // onPrinterChange(); the dialog is in index.html, and mountPrinterDialog() wires it up.
 import { Form, stored, store } from './form.js';
-import { readSlicerProject, upgradeProject } from './slicer-project.js';
+import { projectNotes, readSlicerProject, upgradeProject } from './slicer-project.js';
 
 export const PRINTER_FIELDS = [
     { key: 'bedWidth', label: 'Print bed width', type: 'int', min: 100, max: 600, unit: 'mm', show: (v) => !v.slicerProject },
@@ -96,11 +96,14 @@ export function mountPrinterDialog() {
     const message = el('p', 'printer-message');
     message.setAttribute('role', 'status');
     message.hidden = true;
+    const warning = el('p', 'printer-warning');
+    warning.setAttribute('role', 'alert');
+    warning.hidden = true;
     const hint = el('p', 'printer-hint', 'A project your slicer saved (File, Save project): once is enough. Its printer and filament settings go into the 3MF files with several plates, so the slicer opens the plates as laid out here instead of arranging the parts again, and the bed size is taken from it.');
     const pick = Object.assign(el('input'), { type: 'file', accept: '.3mf' });
     pick.hidden = true;
     const formHost = el('div', 'printer-form');
-    body.append(drop, set, pick, message, hint, formHost);
+    body.append(drop, set, warning, pick, message, hint, formHost);
 
     const form = new Form(formHost, PRINTER_FIELDS, printer, (values, key) => {
         Object.assign(printer, values);
@@ -139,7 +142,7 @@ export function mountPrinterDialog() {
     dialog.querySelector('.dialog-close').addEventListener('click', () => dialog.close());
     gear.addEventListener('click', () => dialog.showModal());
 
-    parts = { gear, drop, set, name, detail, form };
+    parts = { gear, drop, set, name, detail, warning, form };
     refresh();
 }
 
@@ -147,12 +150,18 @@ export function mountPrinterDialog() {
 function refresh() {
     if (!parts) return;
     const project = printer.slicerProject;
-    const { gear, drop, set, name, detail, form } = parts;
+    const { gear, drop, set, name, detail, warning, form } = parts;
     drop.hidden = Boolean(project);
     set.hidden = !project;
     if (project) {
         name.textContent = project.label;
-        detail.innerHTML = `${escapeHtml(project.application ?? 'Your slicer')} · from ${escapeHtml(project.name)}`;
+        const { profile, modified } = projectNotes(project.config);
+        detail.innerHTML = `${escapeHtml(project.application ?? 'Your slicer')} · from ${escapeHtml(project.name)}${profile ? `<br>Profiles: ${escapeHtml(profile)}` : ''}`;
+        // Settings changed from the profile (a calibration file does that) go into every 3MF: say so
+        warning.innerHTML = modified.length ? `<b>This project changes the profile's settings:</b> ${escapeHtml(modified.join(', '))}. They go into every 3MF made here. If they were for a calibration, drop a project saved with your usual settings instead.` : '';
+        warning.hidden = !modified.length;
+    } else {
+        warning.hidden = true;
     }
     gear.classList.toggle('set', Boolean(project));
     gear.title = project ? `Printer settings: ${project.label}` : 'Printer settings: not set yet';

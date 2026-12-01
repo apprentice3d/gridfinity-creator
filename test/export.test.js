@@ -64,7 +64,7 @@ test('a 3MF with plates: every instance is on its plate, at its place on that be
 
 // ---- The slicer must take the file for its own, and may bring the user's settings ----
 import { SLICER_APPLICATION } from '../src/export/threemf.js';
-import { readSlicerProject } from '../src/ui/slicer-project.js';
+import { projectNotes, readSlicerProject } from '../src/ui/slicer-project.js';
 import { strToU8, zipSync } from 'fflate';
 
 const projectOf = (settings, app = 'ElegooSlicer-1.5.3.5') => zipSync({ '3D/3dmodel.model': strToU8(`<model><metadata name="Application">${app}</metadata><metadata name="OrcaSlicer">2.4.2</metadata></model>`), ...(settings ? { 'Metadata/project_settings.config': strToU8(JSON.stringify(settings)) } : {}) }).buffer;
@@ -118,4 +118,11 @@ test('a slicer project gives its printer, its bed and its settings text; anythin
     assert.throws(() => readSlicerProject(new TextEncoder().encode('not a zip').buffer), /not a 3MF/);
     assert.throws(() => readSlicerProject(projectOf(null)), /No printer settings/);
     assert.throws(() => readSlicerProject(projectOf({ printer_model: 'x' })), /no bed size/);
+});
+
+test('a project with settings changed from its profile is reported, so a calibration file does not slip in', () => {
+    const calibration = JSON.stringify({ print_settings_id: '0.20mm Standard', filament_settings_id: ['Elegoo PLA+', 'Elegoo PETG'], different_settings_to_system: ['', 'nozzle_temperature;nozzle_temperature_initial_layer', 'nozzle_temperature;nozzle_temperature_initial_layer', ''] });
+    assert.deepEqual(projectNotes(calibration), { profile: '0.20mm Standard, Elegoo PLA+', modified: ['nozzle temperature', 'nozzle temperature initial layer'] });
+    assert.deepEqual(projectNotes(JSON.stringify({ print_settings_id: '0.12mm Fine' })), { profile: '0.12mm Fine', modified: [] });
+    assert.deepEqual(projectNotes('not json'), { profile: null, modified: [] });
 });

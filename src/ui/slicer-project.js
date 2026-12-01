@@ -56,6 +56,24 @@ export function readBed(settings) {
 }
 
 /**
+ * What the user should know about a project before its settings go into every 3MF: the profiles it uses, and the settings changed
+ * from them (a slicer lists those in `different_settings_to_system`: a temperature tower, say, raises the nozzle temperature).
+ * Takes the settings text. Returns { profile, modified } (modified: setting names, empty if the profiles are as shipped).
+ */
+export function projectNotes(config) {
+    let settings;
+    try {
+        settings = JSON.parse(config);
+    } catch {
+        return { profile: null, modified: [] };
+    }
+    const first = (v) => (Array.isArray(v) ? v[0] : v);
+    const profile = [settings.print_settings_id, first(settings.filament_settings_id)].filter(Boolean).join(', ') || null;
+    const keys = new Set((settings.different_settings_to_system ?? []).flatMap((entry) => String(entry).split(';')).map((k) => k.trim()).filter(Boolean));
+    return { profile, modified: [...keys].map((k) => k.replace(/_/g, ' ')) };
+}
+
+/**
  * A project kept in the browser by an older version, brought up to date from the settings text it holds: the areas the printer keeps
  * clear were not read then, so a layout made with it would put parts on them. Returns the same object if it is current.
  */
